@@ -1,0 +1,23 @@
+from machine import Pin, UART
+from time import sleep
+
+uart = UART(0, baudrate=9600, tx=Pin(0), rx=Pin(1))
+status_led = Pin("LED", Pin.OUT)
+
+status_led.on()
+sleep(0.1)
+status_led.off()
+sleep(0.1)
+status_led.on()
+sleep(0.1)
+status_led.off()
+sleep(0.1)
+
+
+while True:
+    if uart.any():
+        zeile = uart.readline()
+        if zeile is not None:
+            zeile = zeile.decode() # pyright: ignore[reportAttributeAccessIssue]
+            print(zeile)
+            sleep(1)
