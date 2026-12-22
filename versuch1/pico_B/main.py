@@ -1,30 +1,23 @@
 from machine import Pin, UART
-from time import sleep, ticks_ms
+from time import sleep_ms
 
 uart = UART(0, baudrate=9600, tx=Pin(0), rx=Pin(1))       # UART initialisieren
+data_received = False
 
-# kleine setup sequenz
-status_led = Pin("LED", Pin.OUT)
+def uart_handler(uart):         # interrupt handler, setzt flag auf True
+    global data_received
+    data_received = True
 
-status_led.on()
-sleep(0.1)
-status_led.off()
-sleep(0.1)
-status_led.on()
-sleep(0.1)
-status_led.off()
-sleep(0.1)
-
+uart.irq(uart_handler, UART.IRQ_RXIDLE)     # Interrupt, Trigger: Empfangsleitung inaktiv
 
 while True:
-    if uart.any(): 
+    if data_received:
+        data_received = False
 
-        start = ticks_ms() # Zeitmessung
+        while uart.any():
+            message = uart.readline()
 
-        zeile = uart.readline()
-        if zeile is not None:
-            zeile = zeile.decode() # pyright: ignore[reportAttributeAccessIssue] # kommentar: Unterdrückung einer Fehlermeldung in VS Code, keine Relevanz
-            print(zeile)    # Ausgabe in der Shell
-            sleep(1)        # delay
+            if message:
+                print(int(message))
 
-            print(f"Zeit:{ticks_ms() - start}") # Zeitmessung
+    sleep_ms(10)
