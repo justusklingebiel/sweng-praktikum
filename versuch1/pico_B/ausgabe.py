@@ -1,8 +1,15 @@
 from machine import Pin
+from time import sleep_ms
 
 def pins(r='GP13', g='GP14', b='GP15'): # 
     pin_list = [Pin(r, Pin.OUT), Pin(g, Pin.OUT), Pin(b, Pin.OUT) ]
     return pin_list
+
+def led_flash(led=Pin("LED", Pin.OUT), duration=100):       # lässt die eingebaute led einmal blinken, optisches Feedback für versendete Nachricht
+    led.on()
+    sleep_ms(duration)
+    led.off()
+    sleep_ms(duration)
 
 
 def ausgabe(pins: list, T, zieltemperatur):
